@@ -93,7 +93,7 @@ fn append_bitmap_glyph(
         i32::from(glyph.offset_x).saturating_mul(scale_i32),
         "left side bearing to i16",
     )?;
-    data.glyph_metrics.push((x_advance.max(scale), lsb));
+    data.glyph_metrics.push((x_advance, lsb));
     Ok(())
 }
 

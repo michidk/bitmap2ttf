@@ -45,6 +45,30 @@ mod tests {
     }
 
     #[test]
+    fn preserves_explicit_zero_advance() {
+        let base = BitmapGlyph {
+            advance_width: Some(4),
+            ..sample_glyph()
+        };
+        let default = BitmapGlyph {
+            codepoint: 66,
+            ..sample_glyph()
+        };
+        let accent = BitmapGlyph {
+            codepoint: 0x301,
+            advance_width: Some(0),
+            offset_x: -1,
+            ..sample_glyph()
+        };
+        let bytes = build_ttf(&[base, default, accent], &FontConfig::default()).unwrap();
+        let face = ttf_parser::Face::parse(&bytes, 0).unwrap();
+        for (character, advance) in [('A', 256), ('B', 192), ('\u{301}', 0)] {
+            let glyph = face.glyph_index(character).unwrap();
+            assert_eq!(face.glyph_hor_advance(glyph), Some(advance));
+        }
+    }
+
+    #[test]
     fn empty_glyphs_returns_error() {
         let error = build_ttf(&[], &FontConfig::default())
             .expect_err("empty glyph input should return error");
